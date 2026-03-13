@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>فورم الاستكشاف — Discovery Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════
+   RESET & VARIABLES
+══════════════════════════════════════════ */
+:root {
+  --ink: #0f0f1a;
+  --paper: #f7f5f0;
+  --accent: #c8392b;
+  --gold: #C8922A;
+  --blue: #1a3a5c;
+  --blue-light: rgba(26,58,92,0.07);
+  --green: #166534;
+  --gray: #6b7280;
+  --gray-light: #e5e2db;
+  --white: #ffffff;
+  --radius: 12px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'Cairo',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  direction:rtl;
+  line-height:1.7;
+  font-size:15px;
+  -webkit-text-size-adjust:100%;
+}
+/* Bidi */
+.en { direction:ltr; unicode-bidi:isolate; display:inline; }
+p,li,label,span,td,th,div { unicode-bidi:plaintext; }
+img { max-width:100%; display:block; }
+
+/* ══════════════════════════════════════════
+   COVER
+══════════════════════════════════════════ */
+.cover {
+  background: var(--blue);
+  color: var(--white);
+  padding: clamp(32px, 6vw, 64px) clamp(20px, 6vw, 64px);
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content:'';
+  position:absolute; top:-100px; left:-100px;
+  width:400px; height:400px; border-radius:50%;
+  background:radial-gradient(circle, rgba(200,146,42,0.18) 0%, transparent 70%);
+  pointer-events:none;
+}
+.cover-tag {
+  font-size:11px; font-weight:700; letter-spacing:4px;
+  color:var(--gold); text-transform:uppercase;
+  margin-bottom:14px; display:block;
+}
+.cover h1 {
+  font-family:'Tajawal',sans-serif;
+  font-size:clamp(26px, 5vw, 52px);
+  font-weight:800; line-height:1.25;
+  margin-bottom:14px;
+}
+.cover > p {
+  font-size:clamp(14px,2vw,16px);
+  color:rgba(255,255,255,0.72);
+  max-width:580px; line-height:1.75;
+}
+.cover-meta {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px; margin-top:40px;
+}
+.meta-item {
+  padding:18px 16px;
+  background:rgba(255,255,255,0.07);
+  border-radius:var(--radius);
+  border-top:2px solid rgba(200,146,42,0.45);
+}
+.meta-item label {
+  font-size:10px; letter-spacing:2px;
+  color:var(--gold); text-transform:uppercase;
+  display:block; margin-bottom:8px; font-weight:700;
+}
+.meta-item input {
+  width:100%; background:transparent; border:none;
+  border-bottom:1px solid rgba(255,255,255,0.2);
+  color:var(--white); font-family:'Cairo',sans-serif;
+  font-size:14px; padding:5px 0; outline:none;
+  direction:rtl;
+}
+.meta-item input::placeholder { color:rgba(255,255,255,0.3); }
+
+/* ══════════════════════════════════════════
+   SECTIONS
+══════════════════════════════════════════ */
+.sec {
+  padding: clamp(32px, 5vw, 52px) clamp(20px, 6vw, 60px);
+  border-bottom:1px solid var(--gray-light);
+}
+.sec:nth-child(odd)  { background:var(--white); }
+.sec:nth-child(even) { background:var(--paper); }
+.sec-header {
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:32px;
+}
+.sec-num {
+  width:44px; height:44px; border-radius:50%;
+  background:var(--ink); color:var(--white);
+  display:flex; align-items:center; justify-content:center;
+  font-size:17px; font-weight:900; flex-shrink:0;
+  direction:ltr;
+}
+.sec-info .sec-title {
+  font-family:'Tajawal',sans-serif;
+  font-size:clamp(19px,3vw,24px); font-weight:800;
+}
+.sec-info .sec-sub { font-size:13px; color:var(--gray); }
+
+/* ══════════════════════════════════════════
+   FORM FIELDS
+══════════════════════════════════════════ */
+.form-grid        { display:grid; grid-template-columns:1fr 1fr;   gap:20px; margin-bottom:20px; }
+.form-grid.single { grid-template-columns:1fr; }
+.form-grid.triple { grid-template-columns:repeat(3,1fr); }
+
+.field { display:flex; flex-direction:column; gap:7px; }
+.field > label { font-size:13px; font-weight:700; }
+.field > label .req { color:var(--accent); }
+.field .hint { font-size:12px; color:var(--gray); line-height:1.5; }
+
+.field input,
+.field textarea,
+.field select {
+  border:1.5px solid var(--gray-light);
+  border-radius:10px;
+  padding:11px 14px;
+  font-family:'Cairo',sans-serif;
+  font-size:14px; color:var(--ink);
+  background:var(--white); outline:none;
+  transition:border-color .2s, box-shadow .2s;
+  direction:rtl; width:100%;
+  -webkit-appearance:none; appearance:none;
+}
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(26,58,92,0.1);
+}
+.field select {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:left 14px center;
+  padding-left:36px;
+}
+.field textarea { min-height:96px; resize:vertical; }
+.field textarea.tall { min-height:130px; }
+
+/* ══════════════════════════════════════════
+   CHOICE CARDS — FIXED VERTICAL LAYOUT
+══════════════════════════════════════════ */
+.choices {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(130px,1fr));
+  gap:10px;
+  margin-top:10px;
+}
+
+/* Each card is a COLUMN: emoji → text → hidden checkbox in corner */
+.choice-item {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:8px;
+  padding:18px 10px 14px;
+  min-height:90px;
+  background:var(--white);
+  border:2px solid var(--gray-light);
+  border-radius:var(--radius);
+  cursor:pointer;
+  transition:border-color .18s, background .18s, box-shadow .18s;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.choice-item:hover {
+  border-color:#9ab0cc;
+  background:var(--blue-light);
+}
+.choice-item.selected {
+  border-color:var(--blue);
+  background:var(--blue-light);
+  box-shadow:0 0 0 1px var(--blue);
+}
+.choice-item.selected::after {
+  content:'✓';
+  position:absolute;
+  top:6px; left:8px;
+  width:20px; height:20px;
+  background:var(--blue);
+  color:white; border-radius:50%;
+  font-size:11px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  line-height:20px; text-align:center;
+}
+/* Hide native checkbox — using JS for state */
+.choice-item input[type=checkbox] {
+  position:absolute;
+  opacity:0; pointer-events:none;
+  width:1px; height:1px;
+}
+.choice-emoji {
+  font-size:26px;
+  line-height:1;
+  display:block;
+  /* prevent emoji from causing vertical misalignment */
+  font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+}
+.choice-label {
+  font-size:12.5px;
+  font-weight:700;
+  line-height:1.4;
+  color:var(--ink);
+}
+.choice-sub {
+  font-size:10.5px;
+  color:var(--gray);
+  line-height:1.3;
+  direction:ltr;
+  unicode-bidi:isolate;
+}
+
+/* INLINE choices (no emoji, just text) */
+.choices.text-only .choice-item {
+  flex-direction:row;
+  justify-content:flex-start;
+  text-align:right;
+  padding:13px 14px;
+  min-height:48px;
+  gap:10px;
+}
+.choices.text-only .choice-item .choice-label { font-size:13px; }
+
+/* ══════════════════════════════════════════
+   COLOR SWATCHES
+══════════════════════════════════════════ */
+.color-swatches {
+  display:flex; flex-wrap:wrap; gap:10px;
+  margin-top:12px;
+}
+.swatch {
+  position:relative;
+  width:52px; height:52px;
+  border-radius:10px;
+  cursor:pointer;
+  border:3px solid transparent;
+  transition:transform .15s, border-color .15s;
+  flex-shrink:0;
+}
+.swatch:hover { transform:scale(1.1); }
+.swatch.selected {
+  border-color:var(--ink);
+  transform:scale(1.12);
+}
+.swatch.selected::after {
+  content:'✓';
+  position:absolute; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:900;
+  color:white;
+  text-shadow:0 1px 3px rgba(0,0,0,0.6);
+}
+.swatch input {
+  position:absolute; opacity:0;
+  pointer-events:none; width:1px; height:1px;
+}
+.swatch-label {
+  position:absolute;
+  bottom:-18px; right:50%; transform:translateX(50%);
+  font-size:9px; white-space:nowrap; color:var(--gray);
+  display:none;
+}
+.swatch:hover .swatch-label { display:block; }
+
+/* ══════════════════════════════════════════
+   RANGE SLIDERS
+══════════════════════════════════════════ */
+.scale-block { margin-bottom:20px; }
+.scale-labels {
+  display:flex; justify-content:space-between;
+  font-size:12.5px; color:var(--gray);
+  margin-bottom:6px; font-weight:600;
+}
+input[type=range] {
+  width:100%; height:6px; cursor:pointer;
+  accent-color:var(--blue);
+  -webkit-appearance:none; appearance:none;
+  background:var(--gray-light);
+  border-radius:100px; outline:none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none;
+  width:20px; height:20px;
+  border-radius:50%;
+  background:var(--blue);
+  cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);
+}
+input[type=range]::-moz-range-thumb {
+  width:20px; height:20px; border:none;
+  border-radius:50%; background:var(--blue);
+  cursor:pointer;
+}
+
+/* ══════════════════════════════════════════
+   SUBMIT BAR
+══════════════════════════════════════════ */
+.submit-bar {
+  background:var(--ink); color:var(--white);
+  padding:clamp(32px,5vw,52px) clamp(20px,6vw,60px);
+  text-align:center;
+}
+.submit-bar h2 {
+  font-family:'Tajawal',sans-serif;
+  font-size:clamp(22px,4vw,28px); font-weight:800; margin-bottom:10px;
+}
+.submit-bar p { color:rgba(255,255,255,0.65); font-size:15px; margin-bottom:28px; }
+.btn-pdf {
+  display:inline-flex; align-items:center; gap:8px;
+  background:var(--accent); color:var(--white);
+  border:none; border-radius:100px;
+  padding:16px 40px;
+  font-family:'Cairo',sans-serif; font-size:15px; font-weight:700;
+  cursor:pointer; transition:background .2s, transform .15s;
+  box-shadow:0 4px 16px rgba(200,57,43,0.3);
+}
+.btn-pdf:hover { background:#b02e23; transform:translateY(-2px); }
+.btn-pdf:active { transform:translateY(0); }
+
+/* ══════════════════════════════════════════
+   SECTION DIVIDER LABEL
+══════════════════════════════════════════ */
+.field-label-block {
+  font-size:13px; font-weight:700;
+  margin-bottom:10px; display:block;
+}
+.field-hint-block { font-size:12px; color:var(--gray); margin-bottom:10px; }
+
+/* ══════════════════════════════════════════
+   PDF / PRINT LAYER
+══════════════════════════════════════════ */
+#pdf-output { display:none; }
+
+@media print {
+  body > *:not(#pdf-output) { display:none !important; }
+  #pdf-output { display:block !important; }
+
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body {
+    background:white; font-family:'Cairo',sans-serif;
+    direction:rtl; font-size:10.5pt; color:#0f0f1a;
+  }
+  .en { direction:ltr; unicode-bidi:isolate; display:inline; }
+  p,li,td,th,span { unicode-bidi:plaintext; }
+
+  .pdf-cover {
+    background:#1a3a5c !important; color:white !important;
+    padding:40px; page-break-after:always;
+  }
+  .pdf-cover .pdf-tag {
+    font-size:9pt; letter-spacing:3px; color:var(--gold);
+    text-transform:uppercase; display:block; margin-bottom:12px;
+  }
+  .pdf-cover h1 { font-size:26pt; font-weight:800; margin-bottom:20px; color:white; }
+  .pdf-meta { display:flex; gap:24px; flex-wrap:wrap; margin-top:24px; }
+  .pdf-meta-item { flex:1; min-width:140px; }
+  .pdf-meta-item .lbl {
+    font-size:9pt; color:rgba(255,255,255,0.5);
+    display:block; margin-bottom:4px; letter-spacing:1px; text-transform:uppercase;
+  }
+  .pdf-meta-item .val {
+    font-size:13pt; font-weight:700; color:white;
+    border-bottom:1px solid rgba(255,255,255,0.2);
+    padding-bottom:4px; display:block; min-height:22px;
+  }
+
+  .pdf-section { padding:20px 0; border-bottom:1px solid #e5e2db; page-break-inside:avoid; }
+  .pdf-section:last-child { border-bottom:none; }
+  .pdf-sec-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .pdf-sec-num {
+    width:30px; height:30px; border-radius:50%;
+    background:#0f0f1a !important; color:white !important;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12pt; font-weight:900; flex-shrink:0; direction:ltr;
+  }
+  .pdf-sec-title { font-size:15pt; font-weight:800; }
+
+  .pdf-qa {
+    margin-bottom:12px; padding:9px 13px;
+    background:#f7f5f0; border-right:3px solid var(--gold); border-radius:4px;
+  }
+  .pdf-q { font-size:8.5pt; font-weight:700; color:#6b7280; margin-bottom:4px; text-transform:uppercase; }
+  .pdf-a { font-size:10.5pt; color:#0f0f1a; line-height:1.7; min-height:16pt; }
+  .pdf-a.empty { color:#aaa; font-style:italic; }
+
+  .pdf-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; }
+  .pdf-tag-item {
+    background:#1a3a5c !important; color:white !important;
+    padding:3px 9px; border-radius:100px; font-size:8.5pt; font-weight:600;
+  }
+
+  .pdf-scale-row { display:flex; align-items:center; gap:10px; margin-bottom:7px; }
+  .pdf-scale-bar { flex:1; height:7px; background:#e5e2db; border-radius:4px; }
+  .pdf-scale-fill { height:100%; background:#1a3a5c !important; border-radius:4px; }
+  .pdf-scale-ends { display:flex; justify-content:space-between; font-size:8pt; color:#6b7280; margin-top:2px; }
+
+  .pdf-footer {
+    margin-top:32px; padding-top:14px; border-top:1px solid #e5e2db;
+    text-align:center; font-size:8.5pt; color:#aaa;
+  }
+  @page { margin:14mm 17mm; size:A4; }
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE — TABLET
+══════════════════════════════════════════ */
+@media (max-width:900px) {
+  .form-grid.triple { grid-template-columns:1fr 1fr; }
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE — MOBILE
+══════════════════════════════════════════ */
+@media (max-width:640px) {
+  .cover-meta { grid-template-columns:1fr; }
+  .form-grid,
+  .form-grid.triple { grid-template-columns:1fr; }
+  .choices { grid-template-columns:repeat(auto-fill, minmax(100px,1fr)); gap:8px; }
+  .choices.text-only { grid-template-columns:1fr 1fr; }
+  .choice-item { padding:14px 8px 12px; min-height:82px; }
+  .choice-emoji { font-size:22px; }
+  .choice-label { font-size:11.5px; }
+  .sec-num { width:38px; height:38px; font-size:15px; }
+  .swatch { width:44px; height:44px; }
+  .btn-pdf { width:100%; justify-content:center; padding:16px 24px; }
+}
+
+@media (max-width:380px) {
+  .choices { grid-template-columns:repeat(auto-fill, minmax(88px,1fr)); }
+  .choice-emoji { font-size:20px; }
+  .choice-label { font-size:11px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══ COVER ══ -->
+<div class="cover">
+  <span class="cover-tag">ترسله للعميل — <span class="en">Discovery Form</span></span>
+  <h1>فورم الاستكشاف<br>والبريف التفصيلي</h1>
+  <p>عشان الهوية البصرية تعبّر عنك بأفضل طريقة، محتاجين نفهمك كويس. الأسئلة دي هتساعدنا نبدأ على أساس متين.</p>
+  <div class="cover-meta">
+    <div class="meta-item"><label>اسم العميل</label><input id="m-name" type="text" placeholder="اسمك الكريم" autocomplete="name"></div>
+    <div class="meta-item"><label>اسم المشروع / الشركة</label><input id="m-project" type="text" placeholder="اسم النشاط التجاري"></div>
+    <div class="meta-item"><label>تاريخ ملء الفورم</label><input id="m-date" type="text" placeholder="يوم / شهر / سنة"></div>
+  </div>
+</div>
+
+<!-- ══ SEC 1 ══ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-num">1</div>
+    <div class="sec-info">
+      <div class="sec-title">معلومات عن نشاطك التجاري</div>
+      <div class="sec-sub">عايزين نفهم شركتك كأننا شغالين فيها</div>
+    </div>
+  </div>
+
+  <div class="form-grid single">
+    <div class="field">
+      <label>إيه اللي بتعمله بالظبط؟ <span class="req">*</span></label>
+      <div class="hint">وصّف كويس — مش اسم القطاع بس</div>
+      <textarea id="q1" class="tall" placeholder="مثلاً: أقدم خدمة تصميم ديكور داخلي للشقق السكنية مع التركيز على الأسلوب الكلاسيكي الحديث..."></textarea>
+    </div>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label>متى بدأ نشاطك؟</label><input id="q2" type="text" placeholder="مثلاً: 2020"></div>
+    <div class="field"><label>في أنهي مدينة / دولة بتشتغل؟</label><input id="q3" type="text" placeholder="مثلاً: القاهرة — أو أونلاين"></div>
+  </div>
+  <div class="form-grid single">
+    <div class="field">
+      <label>إيه اللي بيميزك عن منافسيك؟ <span class="req">*</span></label>
+      <textarea id="q4" placeholder="مثلاً: بتعمل توصيل في نفس اليوم / أسعاري أوفر / خدمتي أكثر تخصصاً..."></textarea>
+    </div>
+  </div>
+  <div class="form-grid single">
+    <div class="field">
+      <label>إيه القيم الجوهرية اللي بتشتغل بيها؟</label>
+      <textarea id="q5" placeholder="مثلاً: الجودة قبل الربح / الصدق مع العميل / الإبداع في كل تفصيلة..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SEC 2 ══ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-num">2</div>
+    <div class="sec-info">
+      <div class="sec-title">جمهورك المستهدف</div>
+      <div class="sec-sub">كلما عرفت عميلك المثالي أكتر، التصميم بيبقى أصح</div>
+    </div>
+  </div>
+
+  <div class="form-grid triple">
+    <div class="field">
+      <label>الفئة العمرية</label>
+      <select id="q6">
+        <option value="">اختر...</option>
+        <option>18 – 24 سنة</option><option>25 – 34 سنة</option>
+        <option>35 – 44 سنة</option><option>45 – 54 سنة</option>
+        <option>55+ سنة</option><option>متعدد</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>الجنس</label>
+      <select id="q7">
+        <option value="">اختر...</option>
+        <option>رجال في الغالب</option><option>سيدات في الغالب</option>
+        <option>الجنسين بالتساوي</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>مستوى الدخل</label>
+      <select id="q8">
+        <option value="">اختر...</option>
+        <option>اقتصادي — باحث عن الأوفر</option>
+        <option>متوسط — يهتم بالقيمة</option>
+        <option>فوق المتوسط — يقدّر الجودة</option>
+        <option>راقي — يبحث عن التميز</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-grid single">
+    <div class="field">
+      <label>صفّلي عميلك المثالي كإنسان <span class="req">*</span></label>
+      <div class="hint">اكتب كأنك بتوصف شخص حقيقي — بيشتري إزاي، بيفكر في إيه، خايف من إيه</div>
+      <textarea id="q9" class="tall" placeholder="مثلاً: ست بيت عندها 35 سنة، متجوزة وعندها أطفال، بتشتري أونلاين كتير، بتدور على حاجة موثوقة وتوصيل سريع..."></textarea>
+    </div>
+  </div>
+  <div class="form-grid single">
+    <div class="field">
+      <label>إيه المشكلة اللي بيجي يحلها عندك؟</label>
+      <textarea id="q10" placeholder="مثلاً: عايز يأكل كويس من غير ما يضيع وقت في الطبخ..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SEC 3 ══ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-num">3</div>
+    <div class="sec-info">
+      <div class="sec-title">نطاق المشروع المطلوب *</div>
+      <div class="sec-sub">إيه اللي محتاجه بالظبط؟</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:24px;">
+    <span class="field-label-block">اختر اللي محتاجه <span class="req">*</span></span>
+    <div class="choices text-only" id="scope-checks">
+      <label class="choice-item" data-val="تصميم اللوجو"><input type="checkbox" value="تصميم اللوجو"><span class="choice-label">تصميم اللوجو</span></label>
+      <label class="choice-item" data-val="الهوية البصرية الكاملة"><input type="checkbox" value="الهوية البصرية الكاملة"><span class="choice-label">الهوية البصرية الكاملة</span></label>
+      <label class="choice-item" data-val="كارت الشخصي والأختام"><input type="checkbox" value="كارت الشخصي والأختام"><span class="choice-label">كارت الشخصي والأختام</span></label>
+      <label class="choice-item" data-val="قوالب Social Media"><input type="checkbox" value="قوالب Social Media"><span class="choice-label">قوالب <span class="en">Social Media</span></span></label>
+      <label class="choice-item" data-val="تصميم موقع إلكتروني"><input type="checkbox" value="تصميم موقع إلكتروني"><span class="choice-label">موقع إلكتروني</span></label>
+      <label class="choice-item" data-val="Brand Guidelines"><input type="checkbox" value="Brand Guidelines"><span class="choice-label"><span class="en">Brand Guidelines</span></span></label>
+      <label class="choice-item" data-val="بروشور أو كتالوج"><input type="checkbox" value="بروشور أو كتالوج"><span class="choice-label">بروشور أو كتالوج</span></label>
+      <label class="choice-item" data-val="تغليف ومنتجات"><input type="checkbox" value="تغليف ومنتجات"><span class="choice-label">تغليف ومنتجات</span></label>
+    </div>
+  </div>
+
+  <div class="form-grid">
+    <div class="field">
+      <label>هل عندك هوية بصرية موجودة؟</label>
+      <select id="q11">
+        <option value="">اختر...</option>
+        <option>لأ — هنبدأ من الصفر</option>
+        <option>آيوه — هنطوّر الموجود</option>
+        <option>آيوه — بس عايز تغيير كامل</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>الـ <span class="en">Deadline</span> المطلوب *؟</label>
+      <input id="q12" type="text" placeholder="مثلاً: بداية الشهر الجاي">
+    </div>
+  </div>
+  <div class="form-grid single">
+    <div class="field">
+      <label>إيه الهدف من الهوية البصرية الجديدة؟ <span class="req">*</span></label>
+      <div class="hint">مش «عايز لوجو حلو» — إيه المشكلة التجارية اللي هتحلها الهوية؟</div>
+      <textarea id="q13" placeholder="مثلاً: هنفتح فرع جديد وعايزين هوية تعكس مستوانا الجديد..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SEC 4 ══ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-num">4</div>
+    <div class="sec-info">
+      <div class="sec-title">شخصية البراند</div>
+      <div class="sec-sub">لو البراند كان إنسان، هيبقى عامل إزاي؟</div>
+    </div>
+  </div>
+
+  <!-- Personality words -->
+  <div style="margin-bottom:28px;">
+    <span class="field-label-block">الكلمات اللي تعبّر عن البراند <span class="req">*</span></span>
+    <span class="field-hint-block">اختر كل اللي ينطبق</span>
+    <div class="choices" id="personality-checks">
+      <label class="choice-item" data-val="كلاسيكي وراسخ">
+        <input type="checkbox" value="كلاسيكي وراسخ">
+        <span class="choice-emoji">🏛️</span>
+        <span class="choice-label">كلاسيكي وراسخ</span>
+      </label>
+      <label class="choice-item" data-val="حديث وجريء">
+        <input type="checkbox" value="حديث وجريء">
+        <span class="choice-emoji">⚡</span>
+        <span class="choice-label">حديث وجريء</span>
+      </label>
+      <label class="choice-item" data-val="ودود ومرح">
+        <input type="checkbox" value="ودود ومرح">
+        <span class="choice-emoji">😊</span>
+        <span class="choice-label">ودود ومرح</span>
+      </label>
+      <label class="choice-item" data-val="فاخر ومميز">
+        <input type="checkbox" value="فاخر ومميز">
+        <span class="choice-emoji">👑</span>
+        <span class="choice-label">فاخر ومميز</span>
+      </label>
+      <label class="choice-item" data-val="بسيط وواضح">
+        <input type="checkbox" value="بسيط وواضح">
+        <span class="choice-emoji">🎯</span>
+        <span class="choice-label">بسيط وواضح</span>
+      </label>
+      <label class="choice-item" data-val="طبيعي وأصيل">
+        <input type="checkbox" value="طبيعي وأصيل">
+        <span class="choice-emoji">🌱</span>
+        <span class="choice-label">طبيعي وأصيل</span>
+      </label>
+      <label class="choice-item" data-val="تقني ومتخصص">
+        <input type="checkbox" value="تقني ومتخصص">
+        <span class="choice-emoji">🔬</span>
+        <span class="choice-label">تقني ومتخصص</span>
+      </label>
+      <label class="choice-item" data-val="دافئ وإنساني">
+        <input type="checkbox" value="دافئ وإنساني">
+        <span class="choice-emoji">❤️</span>
+        <span class="choice-label">دافئ وإنساني</span>
+      </label>
+      <label class="choice-item" data-val="قوي وواثق">
+        <input type="checkbox" value="قوي وواثق">
+        <span class="choice-emoji">💪</span>
+        <span class="choice-label">قوي وواثق</span>
+      </label>
+      <label class="choice-item" data-val="إبداعي وفني">
+        <input type="checkbox" value="إبداعي وفني">
+        <span class="choice-emoji">✨</span>
+        <span class="choice-label">إبداعي وفني</span>
+      </label>
+      <label class="choice-item" data-val="موثوق ومهني">
+        <input type="checkbox" value="موثوق ومهني">
+        <span class="choice-emoji">🤝</span>
+        <span class="choice-label">موثوق ومهني</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Archetypes -->
+  <div style="margin-bottom:28px;">
+    <span class="field-label-block">الـ <span class="en">Archetype</span> الأقرب للبراند</span>
+    <span class="field-hint-block">ممكن تختار أكتر من واحد</span>
+    <div class="choices" id="archetype-checks">
+      <label class="choice-item" data-val="البطل — Nike">
+        <input type="checkbox" value="البطل — Nike">
+        <span class="choice-emoji">🦸</span>
+        <span class="choice-label">البطل</span>
+        <span class="choice-sub">Nike / Red Bull</span>
+      </label>
+      <label class="choice-item" data-val="الحكيم — Google">
+        <input type="checkbox" value="الحكيم — Google">
+        <span class="choice-emoji">🧙</span>
+        <span class="choice-label">الحكيم</span>
+        <span class="choice-sub">Google / BBC</span>
+      </label>
+      <label class="choice-item" data-val="المسيطر — Rolex">
+        <input type="checkbox" value="المسيطر — Rolex">
+        <span class="choice-emoji">👑</span>
+        <span class="choice-label">المسيطر</span>
+        <span class="choice-sub">Rolex / Mercedes</span>
+      </label>
+      <label class="choice-item" data-val="الصديق — IKEA">
+        <input type="checkbox" value="الصديق — IKEA">
+        <span class="choice-emoji">💛</span>
+        <span class="choice-label">الصديق</span>
+        <span class="choice-sub">IKEA / WhatsApp</span>
+      </label>
+      <label class="choice-item" data-val="الخالق — Apple">
+        <input type="checkbox" value="الخالق — Apple">
+        <span class="choice-emoji">🎨</span>
+        <span class="choice-label">الخالق</span>
+        <span class="choice-sub">Apple / Lego</span>
+      </label>
+      <label class="choice-item" data-val="العاشق — Chanel">
+        <input type="checkbox" value="العاشق — Chanel">
+        <span class="choice-emoji">❤️</span>
+        <span class="choice-label">العاشق</span>
+        <span class="choice-sub">Chanel / VS</span>
+      </label>
+      <label class="choice-item" data-val="المرح — Skittles">
+        <input type="checkbox" value="المرح — Skittles">
+        <span class="choice-emoji">🤣</span>
+        <span class="choice-label">المرح</span>
+        <span class="choice-sub">Skittles / Old Spice</span>
+      </label>
+      <label class="choice-item" data-val="الحارس — Volvo">
+        <input type="checkbox" value="الحارس — Volvo">
+        <span class="choice-emoji">🛡️</span>
+        <span class="choice-label">الحارس</span>
+        <span class="choice-sub">Volvo / Dove</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Scales -->
+  <span class="field-label-block">مقاييس الشخصية البصرية</span>
+  <div id="scales-area">
+    <div class="scale-block">
+      <div class="scale-labels"><span>كلاسيكي تقليدي</span><span>حديث عصري</span></div>
+      <input type="range" min="1" max="5" value="3">
+    </div>
+    <div class="scale-block">
+      <div class="scale-labels"><span>رسمي ومهني</span><span>ودود وقريب</span></div>
+      <input type="range" min="1" max="5" value="3">
+    </div>
+    <div class="scale-block">
+      <div class="scale-labels"><span>بسيط ومينيمال</span><span>غني ومفصّل</span></div>
+      <input type="range" min="1" max="5" value="3">
+    </div>
+    <div class="scale-block">
+      <div class="scale-labels"><span>ألوان هادية وناعمة</span><span>ألوان جريئة وصارخة</span></div>
+      <input type="range" min="1" max="5" value="3">
+    </div>
+  </div>
+</div>
+
+<!-- ══ SEC 5 ══ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-num">5</div>
+    <div class="sec-info">
+      <div class="sec-title">التفضيلات البصرية</div>
+      <div class="sec-sub">عشان نفهم الذوق البصري بتاعك</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:28px;">
+    <span class="field-label-block">الألوان اللي بتميل إليها</span>
+    <span class="field-hint-block">اضغط على الألوان اللي بتحبها — ممكن تختار أكتر من لون</span>
+    <div class="color-swatches" id="color-picks">
+      <label class="swatch" style="background:#c8392b;" title="أحمر" data-name="أحمر"><input type="checkbox" value="أحمر"><span class="swatch-label">أحمر</span></label>
+      <label class="swatch" style="background:#1a3a5c;" title="أزرق غامق" data-name="أزرق غامق"><input type="checkbox" value="أزرق غامق"><span class="swatch-label">أزرق غامق</span></label>
+      <label class="swatch" style="background:#2563a8;" title="أزرق فاتح" data-name="أزرق فاتح"><input type="checkbox" value="أزرق فاتح"><span class="swatch-label">أزرق فاتح</span></label>
+      <label class="swatch" style="background:var(--gold);" title="ذهبي" data-name="ذهبي"><input type="checkbox" value="ذهبي"><span class="swatch-label">ذهبي</span></label>
+      <label class="swatch" style="background:#166534;" title="أخضر" data-name="أخضر"><input type="checkbox" value="أخضر"><span class="swatch-label">أخضر</span></label>
+      <label class="swatch" style="background:#4a1a6e;" title="بنفسجي" data-name="بنفسجي"><input type="checkbox" value="بنفسجي"><span class="swatch-label">بنفسجي</span></label>
+      <label class="swatch" style="background:#0f766e;" title="تركواز" data-name="تركواز"><input type="checkbox" value="تركواز"><span class="swatch-label">تركواز</span></label>
+      <label class="swatch" style="background:#92400e;" title="بني" data-name="بني"><input type="checkbox" value="بني"><span class="swatch-label">بني</span></label>
+      <label class="swatch" style="background:#111827;" title="أسود" data-name="أسود"><input type="checkbox" value="أسود"><span class="swatch-label">أسود</span></label>
+      <label class="swatch" style="background:#f7f5f0;border:2px solid #ddd;" title="أبيض / بيج" data-name="أبيض/بيج"><input type="checkbox" value="أبيض/بيج"><span class="swatch-label">بيج</span></label>
+      <label class="swatch" style="background:#6b7280;" title="رمادي" data-name="رمادي"><input type="checkbox" value="رمادي"><span class="swatch-label">رمادي</span></label>
+    </div>
+  </div>
+
+  <div class="form-grid single" style="margin-bottom:20px;">
+    <div class="field">
+      <label>ألوان تكرهها ومش عايزها في البراند</label>
+      <input id="q14" type="text" placeholder="مثلاً: بكره الأصفر الساطع والألوان الزاهية جداً...">
+    </div>
+  </div>
+  <div class="form-grid single" style="margin-bottom:20px;">
+    <div class="field">
+      <label>3 براندات بتحبها وإيه اللي بتحبه فيها <span class="req">*</span></label>
+      <textarea id="q15" class="tall" placeholder="1. Apple — بحب البساطة والمسافات الفارغة والألوان المحدودة&#10;2. &#10;3. "></textarea>
+    </div>
+  </div>
+  <div class="form-grid single">
+    <div class="field">
+      <label>براندات مش عايز تتشبه بيها</label>
+      <textarea id="q16" placeholder="مثلاً: مش عايز حاجة زي البراندات الحكومية القديمة..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SEC 6 ══ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-num">6</div>
+    <div class="sec-info">
+      <div class="sec-title">المنافسون والسوق</div>
+      <div class="sec-sub">نفهم البيئة اللي البراند هيعيش فيها</div>
+    </div>
+  </div>
+  <div class="form-grid single">
+    <div class="field">
+      <label>أكبر 3-5 منافسين في السوق <span class="req">*</span></label>
+      <div class="hint">بالاسم أو رابط الصفحة / الموقع</div>
+      <textarea id="q17" placeholder="1. [اسم المنافس] — [موقعه أو صفحته]&#10;2. &#10;3. "></textarea>
+    </div>
+  </div>
+  <div class="form-grid single">
+    <div class="field"><label>أقوى نقطة عند منافسيك</label><textarea id="q18" placeholder="مثلاً: أسعارهم أرخص / فروع كتير..."></textarea></div>
+  </div>
+  <div class="form-grid single">
+    <div class="field">
+      <label>أضعف نقطة عند منافسيك</label>
+      <div class="hint">دي الفرصة اللي البراند بتاعك يملأها</div>
+      <textarea id="q19" placeholder="مثلاً: خدمة العملاء ضعيفة / جودة متفاوتة..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SEC 7 ══ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-num">7</div>
+    <div class="sec-info">
+      <div class="sec-title">التطبيقات والاستخدامات</div>
+      <div class="sec-sub">فين هتستخدم الهوية البصرية؟</div>
+    </div>
+  </div>
+  <span class="field-label-block">هتستخدم البراند فين؟ <span class="req">*</span></span>
+  <div class="choices" id="usage-checks">
+    <label class="choice-item" data-val="Social Media">
+      <input type="checkbox" value="Social Media">
+      <span class="choice-emoji">📱</span>
+      <span class="choice-label"><span class="en">Social Media</span></span>
+    </label>
+    <label class="choice-item" data-val="موقع إلكتروني">
+      <input type="checkbox" value="موقع إلكتروني">
+      <span class="choice-emoji">🌐</span>
+      <span class="choice-label">موقع إلكتروني</span>
+    </label>
+    <label class="choice-item" data-val="تغليف ومنتجات">
+      <input type="checkbox" value="تغليف ومنتجات">
+      <span class="choice-emoji">🛍️</span>
+      <span class="choice-label">تغليف ومنتجات</span>
+    </label>
+    <label class="choice-item" data-val="يونيفورم وملابس">
+      <input type="checkbox" value="يونيفورم وملابس">
+      <span class="choice-emoji">👕</span>
+      <span class="choice-label">يونيفورم وملابس</span>
+    </label>
+    <label class="choice-item" data-val="مطبوعات وبروشورات">
+      <input type="checkbox" value="مطبوعات وبروشورات">
+      <span class="choice-emoji">📄</span>
+      <span class="choice-label">مطبوعات وبروشورات</span>
+    </label>
+    <label class="choice-item" data-val="لافتات ومحل">
+      <input type="checkbox" value="لافتات ومحل">
+      <span class="choice-emoji">🏢</span>
+      <span class="choice-label">لافتات ومحل</span>
+    </label>
+    <label class="choice-item" data-val="تطبيق موبايل">
+      <input type="checkbox" value="تطبيق موبايل">
+      <span class="choice-emoji">📲</span>
+      <span class="choice-label">تطبيق موبايل</span>
+    </label>
+    <label class="choice-item" data-val="قرطاسية">
+      <input type="checkbox" value="قرطاسية">
+      <span class="choice-emoji">🖊️</span>
+      <span class="choice-label">قرطاسية</span>
+    </label>
+    <label class="choice-item" data-val="إعلانات فيديو">
+      <input type="checkbox" value="إعلانات فيديو">
+      <span class="choice-emoji">🎬</span>
+      <span class="choice-label">إعلانات فيديو</span>
+    </label>
+  </div>
+</div>
+
+<!-- ══ SEC 8 ══ -->
+<div class="sec">
+  <div class="sec-header">
+    <div class="sec-num">8</div>
+    <div class="sec-info">
+      <div class="sec-title">معلومات إضافية</div>
+      <div class="sec-sub">أي تفصيلة ممكن تفيدنا</div>
+    </div>
+  </div>
+  <div class="form-grid single">
+    <div class="field">
+      <label>رؤيتك للبراند بعد 5 سنين</label>
+      <textarea id="q20" class="tall" placeholder="مثلاً: يبقى البراند الأول في منطقتي / أفتح فروع في 3 دول..."></textarea>
+    </div>
+  </div>
+  <div class="form-grid single">
+    <div class="field"><label>أي حاجة تانية عايزنا نعرفها</label><textarea id="q21" placeholder="أفكار، مخاوف، أسئلة — أي شيء بيطوف في ذهنك..."></textarea></div>
+  </div>
+  <div class="form-grid">
+    <div class="field">
+      <label>الميزانية المتاحة</label>
+      <select id="q22">
+        <option value="">اختر نطاق تقريبي...</option>
+        <option>أقل من 500 دولار</option><option>500 – 1,000 دولار</option>
+        <option>1,000 – 3,000 دولار</option><option>3,000 – 5,000 دولار</option>
+        <option>+5,000 دولار</option><option>مفتوح للنقاش</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>كيف سمعت عني؟</label>
+      <select id="q23">
+        <option value="">اختر...</option>
+        <option>توصية من معارف</option><option>إنستجرام / سوشيال ميديا</option>
+        <option>بيهانس / دريبل</option><option>جوجل</option><option>غير ذلك</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SUBMIT ══ -->
+<div class="submit-bar">
+  <h2>🎯 خلّصت الفورم؟</h2>
+  <p>اضغط على الزر الأول عشان تحفظ PDF — أو ابعت ملخص البريف مباشرة على إيميل المصمم.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+    <button class="btn-pdf" onclick="generatePDF()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      حفظ PDF البريف
+    </button>
+    <button class="btn-pdf" style="background:var(--blue);" onclick="sendToDesigner()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      ابعت للمصمم على الإيميل
+    </button>
+  </div>
+  <div id="email-status" style="margin-top:14px;font-size:13px;display:none;"></div>
+</div>
+
+<div id="pdf-output"></div>
+
+<script>
+// ── Card toggle (all .choice-item) ──
+document.querySelectorAll('.choice-item').forEach(card => {
+  const inp = card.querySelector('input[type=checkbox]');
+  card.addEventListener('click', function(e) {
+    // Prevent double-fire from label→input
+    e.preventDefault();
+    inp.checked = !inp.checked;
+    card.classList.toggle('selected', inp.checked);
+  });
+});
+
+// ── Color swatches ──
+document.querySelectorAll('.swatch').forEach(sw => {
+  const inp = sw.querySelector('input');
+  sw.addEventListener('click', function(e) {
+    e.preventDefault();
+    inp.checked = !inp.checked;
+    sw.classList.toggle('selected', inp.checked);
+  });
+});
+
+// ── Collect checked values ──
+function getChecked(id) {
+  return [...document.querySelectorAll('#'+id+' input:checked')].map(i=>i.value);
+}
+function getColors() {
+  return [...document.querySelectorAll('#color-picks input:checked')].map(i=>i.value);
+}
+
+// ── Scale → bar HTML ──
+function scaleHTML(el, left, right) {
+  const v = +el.value, pct = ((v-1)/4)*100;
+  return `<div class="pdf-scale-row">
+    <div style="flex:1">
+      <div class="pdf-scale-bar"><div class="pdf-scale-fill" style="width:${pct}%"></div></div>
+      <div class="pdf-scale-ends"><span>${left}</span><span>${right}</span></div>
+    </div>
+    <span style="font-weight:700;font-size:12pt;margin-right:8px;direction:ltr">${v}/5</span>
+  </div>`;
+}
+
+// ── Answer block ──
+function qa(q, a) {
+  const blank = !a || !a.trim() || a==='اختر...' || a==='اختر نطاق تقريبي...';
+  return `<div class="pdf-qa">
+    <div class="pdf-q">${q}</div>
+    <div class="pdf-a${blank?' empty':''}">${blank?'— لم يتم الإجابة —':a.replace(/\n/g,'<br>')}</div>
+  </div>`;
+}
+function tagBlock(arr) {
+  if (!arr.length) return '<span style="color:#aaa;font-style:italic">— لم يتم الاختيار —</span>';
+  return `<div class="pdf-tags">${arr.map(v=>`<span class="pdf-tag-item">${v}</span>`).join('')}</div>`;
+}
+
+// ── Generate PDF ──
+function generatePDF() {
+  const name    = document.getElementById('m-name').value    || '—';
+  const project = document.getElementById('m-project').value || '—';
+  const date    = document.getElementById('m-date').value    || new Date().toLocaleDateString('ar-EG');
+
+  const ranges = document.querySelectorAll('#scales-area input[type=range]');
+  const sLabels = [['كلاسيكي','عصري'],['رسمي','ودود'],['بسيط','غني'],['هادئ','جريء']];
+  let scalesOut = '';
+  ranges.forEach((r,i) => { scalesOut += scaleHTML(r, sLabels[i][0], sLabels[i][1]); });
+
+  document.getElementById('pdf-output').innerHTML = `
+  <div class="pdf-cover">
+    <span class="pdf-tag">Brand Discovery Brief</span>
+    <h1>ملخص البريف التفصيلي</h1>
+    <div class="pdf-meta">
+      <div class="pdf-meta-item"><span class="lbl">العميل</span><span class="val">${name}</span></div>
+      <div class="pdf-meta-item"><span class="lbl">المشروع</span><span class="val">${project}</span></div>
+      <div class="pdf-meta-item"><span class="lbl">التاريخ</span><span class="val">${date}</span></div>
+    </div>
+  </div>
+
+  <div class="pdf-section">
+    <div class="pdf-sec-header"><div class="pdf-sec-num">1</div><div class="pdf-sec-title">النشاط التجاري</div></div>
+    ${qa('ماذا تفعل بالضبط؟', document.getElementById('q1').value)}
+    ${qa('تاريخ بداية النشاط', document.getElementById('q2').value)}
+    ${qa('المدينة / الدولة', document.getElementById('q3').value)}
+    ${qa('ما الذي يميزك عن منافسيك؟', document.getElementById('q4').value)}
+    ${qa('القيم الجوهرية', document.getElementById('q5').value)}
+  </div>
+
+  <div class="pdf-section">
+    <div class="pdf-sec-header"><div class="pdf-sec-num">2</div><div class="pdf-sec-title">الجمهور المستهدف</div></div>
+    ${qa('الفئة العمرية', document.getElementById('q6').value)}
+    ${qa('الجنس', document.getElementById('q7').value)}
+    ${qa('مستوى الدخل', document.getElementById('q8').value)}
+    ${qa('وصف العميل المثالي', document.getElementById('q9').value)}
+    ${qa('المشكلة التي يحلها البراند', document.getElementById('q10').value)}
+  </div>
+
+  <div class="pdf-section">
+    <div class="pdf-sec-header"><div class="pdf-sec-num">3</div><div class="pdf-sec-title">نطاق المشروع</div></div>
+    <div class="pdf-qa"><div class="pdf-q">الخدمات المطلوب *ة</div>${tagBlock(getChecked('scope-checks'))}</div>
+    ${qa('هل توجد هوية بصرية سابقة؟', document.getElementById('q11').value)}
+    ${qa('الموعد النهائي', document.getElementById('q12').value)}
+    ${qa('هدف الهوية الجديدة', document.getElementById('q13').value)}
+  </div>
+
+  <div class="pdf-section">
+    <div class="pdf-sec-header"><div class="pdf-sec-num">4</div><div class="pdf-sec-title">شخصية البراند</div></div>
+    <div class="pdf-qa"><div class="pdf-q">الكلمات الوصفية</div>${tagBlock(getChecked('personality-checks'))}</div>
+    <div class="pdf-qa"><div class="pdf-q">الـ Archetype</div>${tagBlock(getChecked('archetype-checks'))}</div>
+    <div class="pdf-qa"><div class="pdf-q">مقاييس الشخصية</div><div>${scalesOut}</div></div>
+  </div>
+
+  <div class="pdf-section">
+    <div class="pdf-sec-header"><div class="pdf-sec-num">5</div><div class="pdf-sec-title">التفضيلات البصرية</div></div>
+    <div class="pdf-qa"><div class="pdf-q">الألوان المفضّلة</div>${tagBlock(getColors())}</div>
+    ${qa('الألوان المرفوضة', document.getElementById('q14').value)}
+    ${qa('براندات محبوبة', document.getElementById('q15').value)}
+    ${qa('براندات مرفوضة', document.getElementById('q16').value)}
+  </div>
+
+  <div class="pdf-section">
+    <div class="pdf-sec-header"><div class="pdf-sec-num">6</div><div class="pdf-sec-title">المنافسون</div></div>
+    ${qa('قائمة المنافسين', document.getElementById('q17').value)}
+    ${qa('نقاط قوة المنافسين', document.getElementById('q18').value)}
+    ${qa('نقاط ضعف المنافسين', document.getElementById('q19').value)}
+  </div>
+
+  <div class="pdf-section">
+    <div class="pdf-sec-header"><div class="pdf-sec-num">7</div><div class="pdf-sec-title">التطبيقات</div></div>
+    <div class="pdf-qa"><div class="pdf-q">أماكن استخدام البراند</div>${tagBlock(getChecked('usage-checks'))}</div>
+  </div>
+
+  <div class="pdf-section">
+    <div class="pdf-sec-header"><div class="pdf-sec-num">8</div><div class="pdf-sec-title">معلومات إضافية</div></div>
+    ${qa('رؤية البراند بعد 5 سنوات', document.getElementById('q20').value)}
+    ${qa('ملاحظات إضافية', document.getElementById('q21').value)}
+    ${qa('الميزانية', document.getElementById('q22').value)}
+    ${qa('مصدر التعرف', document.getElementById('q23').value)}
+  </div>
+
+  <div class="pdf-footer">
+    Brand Discovery Brief — ${project} | ${name} | ${date}
+  </div>`;
+
+  window.print();
+}
+
+// ══════════════════════════════════════════
+// SEND TO DESIGNER — إرسال ملخص للمصمم
+// ══════════════════════════════════════════
+function sendToDesigner() {
+
+  const name    = document.getElementById('m-name').value.trim()    || '—';
+  const project = document.getElementById('m-project').value.trim() || '—';
+  const date    = document.getElementById('m-date').value.trim()    || new Date().toLocaleDateString('ar-EG');
+
+  // helper: truncate long text
+  const trunc = (str, n) => {
+    if (!str || !str.trim()) return '—';
+    return str.trim().length > n ? str.trim().slice(0, n) + '...' : str.trim();
+  };
+
+  // helper: collect checkbox group
+  const getCheckedVals = (id) => {
+    const vals = [...document.querySelectorAll('#'+id+' input:checked')].map(i => i.value);
+    return vals.length ? vals.join(' — ') : '—';
+  };
+  const colorVals = [...document.querySelectorAll('#color-picks input:checked')].map(i => i.value);
+  const colors = colorVals.length ? colorVals.join(' — ') : '—';
+
+  // scale values → readable
+  const ranges   = [...document.querySelectorAll('#scales-area input[type=range]')];
+  const sLabels  = [['كلاسيكي','عصري'],['رسمي','ودود'],['بسيط','غني'],['هادئ','جريء']];
+  const scalesTxt = ranges.map((r,i) => {
+    const v = +r.value;
+    return `${sLabels[i][0]} → ${sLabels[i][1]}: ${v}/5`;
+  }).join('\n');
+
+  const q  = id => document.getElementById(id).value.trim() || '—';
+
+  // ── Build email subject ──
+  const subject = `بريف عميل جديد ✦ ${project} — ${name}`;
+
+  // ── Build email body in Egyptian Arabic ──
+  const body = `أهلاً محمد،
+
+وصلك بريف عميل جديد! 🎉
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+المعلومات الأساسية
+━━━━━━━━━━━━━━━━━━━━━━━━
+الاسم: ${name}
+المشروع / الشركة: ${project}
+التاريخ: ${date}
+المدينة / الدولة: ${q('q3')}
+الميزانية: ${q('q22')}
+الـ Deadline: ${q('q12')}
+عرفني من: ${q('q23')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+الخدمات المطلوبة
+━━━━━━━━━━━━━━━━━━━━━━━━
+${getCheckedVals('scope-checks')}
+هوية موجودة؟ ${q('q11')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+النشاط التجاري
+━━━━━━━━━━━━━━━━━━━━━━━━
+إيه اللي بيعمله:
+${trunc(q('q1'), 250)}
+
+اللي بيميزه عن المنافسين:
+${trunc(q('q4'), 200)}
+
+القيم الجوهرية:
+${trunc(q('q5'), 150)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+الجمهور المستهدف
+━━━━━━━━━━━━━━━━━━━━━━━━
+الفئة العمرية: ${q('q6')}
+الجنس: ${q('q7')}
+مستوى الدخل: ${q('q8')}
+العميل المثالي:
+${trunc(q('q9'), 200)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+شخصية البراند
+━━━━━━━━━━━━━━━━━━━━━━━━
+الكلمات الوصفية: ${getCheckedVals('personality-checks')}
+الـ Archetype: ${getCheckedVals('archetype-checks')}
+مقاييس الشخصية:
+${scalesTxt}
+
+هدف الهوية الجديدة:
+${trunc(q('q13'), 200)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+التفضيلات البصرية
+━━━━━━━━━━━━━━━━━━━━━━━━
+الألوان المفضلة: ${colors}
+الألوان المرفوضة: ${q('q14')}
+
+براندات بيحبها:
+${trunc(q('q15'), 200)}
+
+براندات مش عايزها:
+${trunc(q('q16'), 150)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+المنافسون
+━━━━━━━━━━━━━━━━━━━━━━━━
+${trunc(q('q17'), 200)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+أماكن استخدام البراند
+━━━━━━━━━━━━━━━━━━━━━━━━
+${getCheckedVals('usage-checks')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+رؤية البراند بعد 5 سنين
+━━━━━━━━━━━━━━━━━━━━━━━━
+${trunc(q('q20'), 200)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+ملاحظات إضافية
+━━━━━━━━━━━━━━━━━━━━━━━━
+${trunc(q('q21'), 200)}
+
+━━━━━━━━━━━━━━━━━━━━━━━━
+الفورم الكامل موجود في الـ PDF — اطلب من العميل يبعتهولك.
+━━━━━━━━━━━━━━━━━━━━━━━━`;
+
+  // ── Show status ──
+  const statusEl = document.getElementById('email-status');
+
+  // ── Open mailto ──
+  const mailto = 'mailto:mohamedramadanawsd@gmail.com'
+    + '?subject=' + encodeURIComponent(subject)
+    + '&body='    + encodeURIComponent(body);
+
+  // mailto URLs have a browser limit — check length
+  if (mailto.length > 8000) {
+    // fallback: open shorter version
+    const shortBody = `أهلاً محمد،\n\nوصلك بريف عميل جديد!\n\nالاسم: ${name}\nالمشروع: ${project}\nالتاريخ: ${date}\nالميزانية: ${q('q22')}\nالـ Deadline: ${q('q12')}\nالخدمات: ${getCheckedVals('scope-checks')}\nالشخصية: ${getCheckedVals('personality-checks')}\n\nاطلب من العميل يبعتلك الـ PDF للتفاصيل الكاملة.`;
+    window.location.href = 'mailto:mohamedramadanawsd@gmail.com'
+      + '?subject=' + encodeURIComponent(subject)
+      + '&body='    + encodeURIComponent(shortBody);
+  } else {
+    window.location.href = mailto;
+  }
+
+  // show confirmation
+  statusEl.style.display = 'block';
+  statusEl.style.color = 'var(--green)';
+  statusEl.innerHTML = '✅ اتفتح الإيميل! لو مفتحش، تأكد إن عندك برنامج إيميل على جهازك (Outlook / Apple Mail / Gmail).';
+}
+</script>
+</body>
+</html>
